@@ -2428,15 +2428,7 @@ const foodCards = [
   },
 ];
 
-const popularFoodCardIds = [
-  "severe-allergy",
-  "basic-food-allergy",
-  "vegetarian",
-  "vegan",
-  "no-pork",
-  "ask-dashi",
-];
-const popularFoodCards = popularFoodCardIds.map((id) => foodCards.find((card) => card.id === id)).filter(Boolean);
+const freeFoodCards = foodCards.filter((card) => card.access === "free");
 
 const foodCardDisclaimer = {
   english:
@@ -3352,9 +3344,9 @@ const foodFirstMoveCards = [
 const foodNeedsFeaturedCard = {
   slug: "food-cards",
   category: "food",
-  title: "Explain food needs",
-  description: "Show allergies, dietary needs, or ingredients to check.",
-  href: "/food-cards",
+  title: "Free Japanese food cards",
+  description: "Show restaurant staff what to avoid or ask about before ordering.",
+  href: "/food-cards/",
 };
 
 const foodCardMap = Object.fromEntries(foodCards.map((card) => [card.id, card]));
@@ -3798,7 +3790,7 @@ function foodCardCtaPanel({
         <div class="section-actions">
           <p class="price-line">${customFoodCardPriceText}</p>
           <a class="button primary" href="/food-card/custom/" ${trackAttr(createTrack)}>${escapeHtml(buttonLabel)}</a>
-          ${includeSamplesLink ? `<a class="food-card-sample-link" href="/food-cards" ${trackAttr(samplesTrack)}>See sample cards</a>` : ""}
+          ${includeSamplesLink ? `<a class="food-card-sample-link" href="/food-cards/" ${trackAttr(samplesTrack)}>View free food cards</a>` : ""}
         </div>
       </div>
     </div>
@@ -5261,7 +5253,7 @@ function renderFoodCardsPage() {
           <p>These free cards have fixed wording and ingredients. Choose one that matches your needs, then open it to check the full message.</p>
         </div>
         <div class="food-card-grid">
-          ${popularFoodCards.map(foodCard).join("")}
+          ${freeFoodCards.map(foodCard).join("")}
         </div>
       </section>
 
@@ -5400,7 +5392,8 @@ function renderFoodAllergyCardGuide() {
           <p>These situations are different. Accurate wording helps staff understand whether they need to check an ingredient, how the food is prepared, or the risk of cross-contact.</p>
 
           <h3>Which ingredients to check</h3>
-          <p>Avoid relying only on a broad label such as “<a href="/food-cards/vegetarian" ${trackAttr("food_allergy_guide_vegetarian")}>vegetarian</a>,” as it may be understood differently by different people. List the specific ingredients that matter to you, such as pork, seafood, fish-based dashi, animal-based broth, egg, dairy, or alcohol.</p>
+          <p>People may understand “<a href="/food-cards/vegetarian/" ${trackAttr("food_allergy_guide_vegetarian")}>vegetarian</a>” or “<a href="/food-cards/vegan/" ${trackAttr("food_allergy_guide_vegan")}>vegan</a>” differently. List the specific ingredients that matter to you, including any broth or seasonings you avoid.</p>
+          <p>For example, the <a href="/food-cards/no-pork/" ${trackAttr("food_allergy_guide_no_pork")}>no-pork card</a> lists pork broth, lard and pork extract. The <a href="/food-cards/no-alcohol/" ${trackAttr("food_allergy_guide_no_alcohol")}>no-alcohol card</a> includes mirin and sake.</p>
 
           <h3>How staff can respond</h3>
           <p>Make the next step clear. For example, ask staff to:</p>
@@ -5507,7 +5500,7 @@ function foodCard(card) {
 
 function foodCardPreviewText(card) {
   const firstSentence = card.japaneseText.split("。").filter(Boolean)[0] ?? card.japaneseText;
-  return `${firstSentence}。`;
+  return firstSentence.endsWith("？") ? firstSentence : `${firstSentence}。`;
 }
 
 function foodCardGuideLinkMarkup(cardId) {
@@ -9476,10 +9469,6 @@ function navSectionFromRoute(parts) {
 
   if (parts[0] === "food-card" && parts[1] === "custom") {
     return "custom-food-card";
-  }
-
-  if (parts[0] === "food-cards") {
-    return "food";
   }
 
   if (parts[0] === "guides") {
